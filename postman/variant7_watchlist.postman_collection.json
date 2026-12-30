@@ -1,0 +1,125 @@
+{
+  "info": { "name": "Variant 7 - Movie and TV Watchlist A3", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [{ "key": "showId", "value": "" }],
+  "item": [
+    {
+      "name": "POST /api/shows (201)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('201 Created', () => pm.response.to.have.status(201));",
+        "const d = pm.response.json();",
+        "pm.test('has id', () => pm.expect(d).to.have.property('id'));",
+        "pm.collectionVariables.set('showId', d.id);"
+      ]}}],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/shows",
+        "body": { "mode": "raw", "raw": "{\"title\":\"Fallout\",\"type\":\"series\",\"year\":2024,\"genres\":[\"Sci-Fi\",\"Action\"],\"status\":\"watching\",\"rating\":8.5}" }
+      }
+    },
+    {
+      "name": "GET /api/shows (200)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('has data & meta', () => { const j = pm.response.json(); pm.expect(j.data).to.be.an('array'); pm.expect(j.meta).to.be.an('object'); });"
+      ]}}],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/shows?page=1&limit=10" }
+    },
+    {
+      "name": "GET /api/shows/:id (200)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('has genres & reviews', () => { const j = pm.response.json(); pm.expect(j.genres).to.be.an('array'); pm.expect(j.reviews).to.be.an('array'); });"
+      ]}}],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/shows/{{showId}}" }
+    },
+    {
+      "name": "PUT /api/shows/:id (200)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));"
+      ]}}],
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/shows/{{showId}}",
+        "body": { "mode": "raw", "raw": "{\"title\":\"Fallout\",\"type\":\"series\",\"year\":2024,\"genres\":[\"Sci-Fi\"],\"status\":\"done\",\"rating\":9}" }
+      }
+    },
+    {
+      "name": "POST /api/shows/:id/reviews (201)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('201 Created', () => pm.response.to.have.status(201));"
+      ]}}],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/shows/{{showId}}/reviews",
+        "body": { "mode": "raw", "raw": "{\"author\":\"Kalizhan\",\"score\":9,\"text\":\"Great adaptation.\"}" }
+      }
+    },
+    {
+      "name": "GET /api/shows/:id/reviews (200)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('is array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+      ]}}],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/shows/{{showId}}/reviews" }
+    },
+    {
+      "name": "GET /api/reports/reviews-summary (200)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('is array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+      ]}}],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/reviews-summary" }
+    },
+    {
+      "name": "GET /api/external/tvmaze (200)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('has title', () => pm.expect(pm.response.json()).to.have.property('title'));"
+      ]}}],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/external/tvmaze?q=breaking%20bad" }
+    },
+    {
+      "name": "Negative - 400 validation",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('400', () => pm.response.to.have.status(400));"] }}],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/shows",
+        "body": { "mode": "raw", "raw": "{\"title\":\"\",\"type\":\"anime\",\"year\":1800}" }
+      }
+    },
+    {
+      "name": "Negative - 400 bad uuid",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('400', () => pm.response.to.have.status(400));"] }}],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/shows/not-a-uuid" }
+    },
+    {
+      "name": "Negative - 404 not found",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('404', () => pm.response.to.have.status(404));"] }}],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/shows/00000000-0000-0000-0000-000000000000" }
+    },
+    {
+      "name": "Negative - 409 duplicate show",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('409', () => pm.response.to.have.status(409));"] }}],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/shows",
+        "body": { "mode": "raw", "raw": "{\"title\":\"Fallout\",\"type\":\"series\",\"year\":2024,\"genres\":[\"Sci-Fi\"],\"status\":\"done\"}" }
+      }
+    },
+    {
+      "name": "Negative - 409 delete referenced row",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('409', () => pm.response.to.have.status(409));"] }}],
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/shows/{{showId}}" }
+    },
+    {
+      "name": "Negative - 502/504 external wrong base URL",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('502 or 504', () => pm.expect([502, 504]).to.include(pm.response.code));"] }}],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/external/tvmaze?q=breaking%20bad" }
+    }
+  ]
+}
